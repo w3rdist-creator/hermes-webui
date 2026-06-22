@@ -3,6 +3,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Hosted WebUI deployments can proxy scheduled-job Tasks to an upstream Hermes executor.** Setting `HERMEX_CRON_UPSTREAM_URL` and `HERMEX_CRON_UPSTREAM_PASSWORD` makes `/api/crons*` reads and mutations log in server-side to the upstream WebUI, so a phone-facing hosted Hermex instance can list, create, update, pause/resume, run, and delete the Mac mini's cron jobs instead of mutating a stale hosted copy.
+
 ## [v0.51.564] — 2026-06-21 — Release TW (loopback sidecar diagnostics)
 
 ### Added

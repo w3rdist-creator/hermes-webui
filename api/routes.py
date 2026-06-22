@@ -9819,6 +9819,15 @@ def handle_get(handler, parsed) -> bool:
             return bad(handler, str(e), 404)
 
     # ── Cron API (GET) ──
+    # Hosted/mobile deployments may proxy cron reads/actions to the Mac-mini
+    # executor so the Tasks panel remains a control surface over the source of
+    # truth instead of mutating the hosted copy.
+    if parsed.path.startswith("/api/crons"):
+        from api.cron_proxy import cron_proxy_enabled, proxy_cron_request
+
+        if cron_proxy_enabled():
+            return proxy_cron_request(handler, "GET", parsed)
+
     # All cron handlers touch cron.jobs which resolves HERMES_HOME from
     # os.environ (process-global) at call time. Wrap in cron_profile_context
     # so the TLS-active profile's jobs.json is read, not the process default.
@@ -11230,6 +11239,15 @@ def handle_post(handler, parsed) -> bool:
         return _handle_terminal_close(handler, body)
 
     # ── Cron API (POST) ──
+    # Hosted/mobile deployments may proxy cron mutations to the Mac-mini
+    # executor. Keep this before local handlers so create/update/delete/run/
+    # pause/resume all operate on the real cron registry.
+    if parsed.path.startswith("/api/crons"):
+        from api.cron_proxy import cron_proxy_enabled, proxy_cron_request
+
+        if cron_proxy_enabled():
+            return proxy_cron_request(handler, "POST", parsed, body)
+
     # See GET-side comment above: wrap in cron_profile_context so writes go
     # to the TLS-active profile's jobs.json instead of the process default.
     if parsed.path == "/api/crons/create":
