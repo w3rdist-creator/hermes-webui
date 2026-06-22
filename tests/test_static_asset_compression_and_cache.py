@@ -253,6 +253,20 @@ def test_image_is_not_gzipped(isolated_static):
     assert h.header("Content-Type") == "image/png"
 
 
+
+def test_calendar_exports_are_served_as_text_calendar(isolated_static):
+    """Generated .ics downloads must be served as text/calendar, not text/plain."""
+    from api import routes
+    payload = "BEGIN:VCALENDAR\nVERSION:2.0\nEND:VCALENDAR\n"
+    (isolated_static / "downloads").mkdir()
+    _make_static_file(isolated_static, "downloads/plan.ics", payload)
+
+    h = _serve(routes, "/static/downloads/plan.ics")
+    assert h.status == 200
+    assert h.header("Content-Type") == "text/calendar; charset=utf-8"
+    assert bytes(h.body) == payload.encode("utf-8")
+
+
 def test_tiny_file_is_not_gzipped(isolated_static):
     """Files under 1 KB skip gzip — framing overhead exceeds savings."""
     from api import routes

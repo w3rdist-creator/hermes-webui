@@ -12452,9 +12452,10 @@ _STATIC_MIME = {
     "webp": "image/webp",
     "woff": "font/woff",
     "woff2": "font/woff2",
+    "ics": "text/calendar",
 }
 # MIME types that are text-based and should carry charset=utf-8
-_TEXT_MIME_TYPES = {"text/css", "application/javascript", "text/html", "image/svg+xml", "text/plain"}
+_TEXT_MIME_TYPES = {"text/css", "application/javascript", "text/html", "image/svg+xml", "text/plain", "text/calendar"}
 
 # MIME types worth gzipping. Image and font formats (png/jpg/webp/woff2) are
 # already compressed; gzip would only add CPU and a few bytes of framing.
