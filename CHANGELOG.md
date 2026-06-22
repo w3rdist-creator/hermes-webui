@@ -5,6 +5,7 @@
 
 ### Added
 
+- **Hermex now has a mobile-first Work cockpit for cross-platform source-of-truth visibility.** The new Work panel aggregates scheduled Tasks, current-session Todos, Kanban/work-queue state, active WebUI runs, gateway status, and cron proxy topology so a phone-facing hosted Hermex user can see whether actions target the Mac mini/upstream executor or the local WebUI server before tapping through. The read-only `/api/operator/cockpit` endpoint keeps topology sanitized and never exposes upstream credentials.
 - **Hosted WebUI deployments can proxy scheduled-job Tasks to an upstream Hermes executor.** Setting `HERMEX_CRON_UPSTREAM_URL` and `HERMEX_CRON_UPSTREAM_PASSWORD` makes `/api/crons*` reads and mutations log in server-side to the upstream WebUI, so a phone-facing hosted Hermex instance can list, create, update, pause/resume, run, and delete the Mac mini's cron jobs instead of mutating a stale hosted copy.
 
 ## [v0.51.564] — 2026-06-21 — Release TW (loopback sidecar diagnostics)

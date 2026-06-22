@@ -37,7 +37,7 @@ let _logsSeverityFilter = 'all';
 
 // Map of panel names → i18n keys for the app titlebar label.
 const APP_TITLEBAR_KEYS = {
-  chat: 'tab_chat', tasks: 'tab_tasks', skills: 'tab_skills',
+  chat: 'tab_chat', work: 'tab_work', tasks: 'tab_tasks', skills: 'tab_skills',
   memory: 'tab_memory', workspaces: 'tab_workspaces',
   profiles: 'tab_profiles', todos: 'tab_todos', insights: 'tab_insights', logs: 'tab_logs', settings: 'tab_settings',
 };
@@ -278,11 +278,12 @@ async function switchPanel(name, opts = {}) {
   // showing-<name> class on <main>; no class means chat (the default).
   const mainEl = document.querySelector('main.main');
   if (mainEl) {
-    ['settings','skills','memory','tasks','kanban','workspaces','profiles','insights','logs','plugin'].forEach(p => {
+    ['settings','skills','memory','work','tasks','kanban','workspaces','profiles','insights','logs','plugin'].forEach(p => {
       mainEl.classList.toggle('showing-' + p, nextPanel === p);
     });
   }
   // Lazy-load panel data
+  if (nextPanel === 'work') await loadWorkCockpit();
   if (nextPanel === 'tasks') await loadCrons();
   if (nextPanel === 'kanban') await loadKanban();
   if (nextPanel === 'skills') await loadSkills();
@@ -308,6 +309,106 @@ async function switchPanel(name, opts = {}) {
   if (nextPanel === 'chat' && typeof syncTopbar === 'function') syncTopbar();
   else syncAppTitlebar();
   return true;
+}
+
+// ── Hermex Work cockpit ──
+function _workCount(value){
+  const n = Number(value || 0);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function _workBadgeClass(status){
+  if (status === 'ok' || status === 'live') return 'ok';
+  if (status === 'attention' || status === 'partial') return 'warn';
+  if (status === 'degraded' || status === 'error' || status === 'unavailable') return 'err';
+  return 'muted';
+}
+
+function _workCard({title, source, value, detail, actionLabel, action}){
+  const onclick = action ? ` onclick="${action}"` : '';
+  const button = actionLabel && action ? `<button type="button" class="work-cockpit-action"${onclick}>${esc(actionLabel)}</button>` : '';
+  return `<section class="work-cockpit-card">
+    <div class="work-cockpit-card-head"><span>${esc(title)}</span><span class="work-cockpit-source">${esc(source)}</span></div>
+    <div class="work-cockpit-value">${esc(value)}</div>
+    <div class="work-cockpit-detail">${esc(detail)}</div>
+    ${button}
+  </section>`;
+}
+
+function _renderWorkCockpit(payload){
+  const box = $('workCockpit');
+  if (!box) return;
+  const data = payload || {};
+  const work = data.work || {};
+  const topology = data.topology || {};
+  const crons = work.crons || {};
+  const kanban = work.kanban || {};
+  const runs = work.active_runs || {};
+  const gateway = work.gateway || {};
+  const status = data.status || 'unknown';
+  const executor = topology.executor === 'upstream_executor' ? 'Mac mini / upstream executor' : 'local WebUI server';
+  const cronSource = crons.source === 'upstream_executor' ? 'Source: Mac mini / upstream executor' : 'Source: local WebUI server';
+  const proxy = topology.cron_proxy || {};
+  const proxyText = proxy.enabled ? 'Cron actions proxy to the executor.' : 'Cron actions use this WebUI server.';
+  const gatewayText = gateway.configured ? (gateway.running ? 'Gateway running' : 'Gateway not running') : 'Gateway not configured';
+  const cards = [
+    _workCard({
+      title:'Schedule',
+      source:cronSource,
+      value:`${_workCount(crons.active)} active / ${_workCount(crons.total)} total`,
+      detail:`${_workCount(crons.needs_attention)} need attention · ${_workCount(crons.error)} errors · ${_workCount(crons.paused)} paused`,
+      actionLabel:'Open Tasks',
+      action:"switchPanel('tasks')",
+    }),
+    _workCard({
+      title:'Current Plan',
+      source:'Source: current chat session',
+      value:(Array.isArray(S.todos) ? S.todos.length : 0) + ' visible todos',
+      detail:'Session-local. It follows the active conversation, not the cron registry.',
+      actionLabel:'Open Todos',
+      action:"switchPanel('todos')",
+    }),
+    _workCard({
+      title:'Work Queue',
+      source:'Source: Kanban board',
+      value:`${_workCount(kanban.ready)} ready · ${_workCount(kanban.running)} running`,
+      detail:`${_workCount(kanban.blocked)} blocked · ${_workCount(kanban.total)} open tasks`,
+      actionLabel:'Open Kanban',
+      action:"switchPanel('kanban')",
+    }),
+    _workCard({
+      title:'Active Runs',
+      source:'Source: WebUI runtime',
+      value:`${_workCount(runs.active_runs)} running`,
+      detail:'Live/background sessions currently known to this WebUI process.',
+      actionLabel:'Open Insights',
+      action:"switchPanel('insights')",
+    }),
+  ].join('');
+  box.innerHTML = `<div class="work-cockpit-hero">
+      <div>
+        <div class="work-cockpit-title">Can Hermex do this?</div>
+        <div class="work-cockpit-sub">Control surface: Hermex · Executor: ${esc(executor)}</div>
+      </div>
+      <span class="work-cockpit-status ${_workBadgeClass(status)}">${esc(status)}</span>
+    </div>
+    <div class="work-cockpit-note">${esc(proxyText)} ${esc(gatewayText)}.</div>
+    <div class="work-cockpit-grid">${cards}</div>`;
+}
+
+async function loadWorkCockpit(animate){
+  const box = $('workCockpit');
+  const refreshBtn = $('workRefreshBtn');
+  if (!box) return;
+  if (animate && refreshBtn) { refreshBtn.disabled = true; refreshBtn.style.opacity = '0.5'; }
+  try {
+    const payload = await api('/api/operator/cockpit',{timeoutToast:false});
+    _renderWorkCockpit(payload);
+  } catch(e) {
+    box.innerHTML = `<div class="work-cockpit-card"><div class="work-cockpit-card-head"><span>Work cockpit unavailable</span><span class="work-cockpit-source">Source: WebUI</span></div><div class="work-cockpit-detail">${esc(e.message || String(e))}</div></div>`;
+  } finally {
+    if (animate && refreshBtn) { refreshBtn.disabled = false; refreshBtn.style.opacity = ''; }
+  }
 }
 
 // ── Cron panel ──

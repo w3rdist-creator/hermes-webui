@@ -31,6 +31,20 @@ def cron_proxy_enabled() -> bool:
     return bool(_upstream_base_url() and os.environ.get(_UPSTREAM_PASSWORD_ENV, ""))
 
 
+def cron_proxy_status_payload() -> dict[str, Any]:
+    """Return sanitized cron proxy topology for operator dashboards."""
+    upstream_url_configured = bool(_upstream_base_url())
+    upstream_auth_configured = bool(os.environ.get(_UPSTREAM_PASSWORD_ENV, ""))
+    enabled = upstream_url_configured and upstream_auth_configured
+    return {
+        "enabled": enabled,
+        "source_of_truth": "upstream_executor" if enabled else "local_webui",
+        "upstream_url_configured": upstream_url_configured,
+        "upstream_auth_configured": upstream_auth_configured,
+        "timeout_seconds": _timeout(),
+    }
+
+
 def _upstream_base_url() -> str:
     raw = os.environ.get(_UPSTREAM_URL_ENV, "").strip().rstrip("/")
     if not raw:
@@ -81,6 +95,33 @@ def _proxy_url(base_url: str, parsed) -> str:
     path = parsed.path or "/api/crons"
     query = ("?" + parsed.query) if parsed.query else ""
     return base_url + path + query
+
+
+def fetch_upstream_json(path: str, method: str = "GET", body: dict | None = None) -> Any:
+    """Return JSON from the configured upstream WebUI after server-side auth.
+
+    Used by read-only operator dashboards that need the same source-of-truth data
+    as proxied /api/crons* routes without exposing upstream credentials to the
+    browser.
+    """
+    base_url = _upstream_base_url()
+    if not base_url:
+        raise RuntimeError("cron upstream URL is not configured")
+    opener = _login_opener(base_url)
+    clean_path = path if path.startswith("/") else "/" + path
+    data = None
+    headers = {"Accept": "application/json"}
+    if method.upper() != "GET":
+        data = json.dumps(body or {}).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(
+        base_url + clean_path,
+        data=data,
+        headers=headers,
+        method=method.upper(),
+    )
+    with opener.open(req, timeout=_timeout()) as resp:
+        return _json_from_response(resp.read())
 
 
 def proxy_cron_request(handler, method: str, parsed, body: dict | None = None) -> None:

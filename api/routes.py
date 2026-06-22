@@ -2144,6 +2144,7 @@ from api.agent_health import build_agent_health_payload
 from api.gateway_chat import gateway_chat_config_status
 from api.request_diagnostics import RequestDiagnostics
 from api.system_health import build_system_health_payload
+from api.operator_cockpit import build_operator_cockpit_payload
 
 
 def _kanban_unknown_endpoint(handler, parsed, method: str) -> bool:
@@ -8892,6 +8893,10 @@ def handle_get(handler, parsed) -> bool:
 
     if parsed.path == "/api/system/health":
         j(handler, build_system_health_payload())
+        return True
+
+    if parsed.path == "/api/operator/cockpit":
+        j(handler, build_operator_cockpit_payload())
         return True
 
     if parsed.path == "/api/models":

@@ -813,6 +813,7 @@ const LOCALES = {
     project_name_prompt: 'Project name:',
     // Sidebar & Tabs
     tab_chat: 'Chat',
+    tab_work: 'Work',
     tab_tasks: 'Tasks',
     tab_skills: 'Skills',
     tab_memory: 'Memory',
@@ -2382,6 +2383,7 @@ const LOCALES = {
     project_name_prompt: 'Nome progetto:',
     // Sidebar & Tabs
     tab_chat: 'Chat',
+    tab_work: 'Work',
     tab_tasks: 'Task',
     tab_skills: 'Skill',
     tab_memory: 'Memoria',
@@ -3942,6 +3944,7 @@ const LOCALES = {
     project_name_prompt: 'プロジェクト名:',
     // Sidebar & Tabs
     tab_chat: 'チャット',
+    tab_work: 'Work',
     tab_tasks: 'タスク',
     tab_skills: 'スキル',
     tab_memory: 'メモリ',
@@ -5244,6 +5247,7 @@ const LOCALES = {
     login_invalid_pw: 'Неверный пароль',
     login_conn_failed: 'Не удалось подключиться',
     tab_chat: 'Чат',
+    tab_work: 'Work',
     tab_tasks: 'Задачи',
     tab_skills: 'Навыки',
     tab_memory: 'Память',
@@ -6741,6 +6745,7 @@ const LOCALES = {
     project_name_prompt: 'Nombre del proyecto:',
     // Sidebar & Tabs
     tab_chat: 'Chat',
+    tab_work: 'Work',
     tab_tasks: 'Tareas',
     tab_skills: 'Habilidades',
     tab_memory: 'Memoria',
@@ -8216,6 +8221,7 @@ const LOCALES = {
     project_name_prompt: 'Projektname:',
     // Sidebar & Tabs
     tab_chat: 'Chat',
+    tab_work: 'Work',
     tab_tasks: 'Aufgaben',
     tab_skills: 'Skills',
     tab_memory: 'Gedächtnis',
@@ -9748,6 +9754,7 @@ const LOCALES = {
     login_conn_failed: '连接失败',
     // sidebar & navigation
     tab_chat: '聊天',
+    tab_work: 'Work',
     tab_memory: '记忆',
     tab_skills: '技能',
     tab_tasks: '任务',
@@ -11493,6 +11500,7 @@ const LOCALES = {
     project_name_prompt: '專案名稱：',
     // Sidebar & Tabs
     tab_chat: '聊天',
+    tab_work: 'Work',
     tab_tasks: '任務',
     tab_skills: '技能',
     tab_memory: '記憶',
@@ -12940,6 +12948,7 @@ const LOCALES = {
 
     // Sidebar & Tabs
     tab_chat: 'Chat',
+    tab_work: 'Work',
     tab_tasks: 'Tarefas',
     tab_skills: 'Skills',
     tab_memory: 'Memória',
@@ -14401,6 +14410,7 @@ const LOCALES = {
     login_conn_failed: '연결 실패',
     // Sidebar & Tabs
     tab_chat: '채팅',
+    tab_work: 'Work',
     tab_tasks: '작업',
     tab_skills: '스킬',
     tab_memory: '메모리',
@@ -15891,6 +15901,7 @@ const LOCALES = {
     remove: 'Retirer',
     project_name_prompt: 'Nom du projet :',
     tab_chat: 'Chat',
+    tab_work: 'Work',
     tab_tasks: 'Tâches',
     tab_skills: 'Compétences',
     tab_memory: 'Mémoire',
@@ -17462,6 +17473,7 @@ const LOCALES = {
     login_conn_failed: 'Bağlantı başarısız oldu',
     // Sidebar & Tabs
     tab_chat: 'Sohbet',
+    tab_work: 'Work',
     tab_tasks: 'Görevler',
     tab_skills: 'Yetenekler',
     tab_memory: 'Hafıza',
@@ -19037,6 +19049,7 @@ const LOCALES = {
     login_conn_failed: 'Połączenie nie powiodło się',
     // Sidebar & Tabs
     tab_chat: 'Czat',
+    tab_work: 'Work',
     tab_tasks: 'Zadania',
     tab_skills: 'Umiejętności',
     tab_memory: 'Pamięć',

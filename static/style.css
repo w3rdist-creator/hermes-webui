@@ -993,6 +993,24 @@
   .system-health-status{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:700;border:1px solid var(--border);color:var(--muted);background:var(--surface);white-space:nowrap;}
   .system-health-metrics{display:grid;grid-template-columns:repeat(3,minmax(120px,1fr));gap:10px;min-width:0;}
   .system-health-metric{min-width:0;display:flex;flex-direction:column;gap:5px;padding:10px 11px;border:1px solid var(--border);border-radius:8px;background:var(--surface);}
+  .work-cockpit{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:10px;}
+  .work-cockpit-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);}
+  .work-cockpit-title{font-size:13px;font-weight:700;color:var(--text);}
+  .work-cockpit-sub,.work-cockpit-note{font-size:11px;color:var(--muted);line-height:1.4;}
+  .work-cockpit-note{padding:0 2px;}
+  .work-cockpit-status{border:1px solid var(--border);border-radius:999px;padding:3px 8px;font-size:10px;text-transform:uppercase;font-weight:800;letter-spacing:.04em;white-space:nowrap;}
+  .work-cockpit-status.ok{color:var(--success);background:rgba(61,139,64,.08);}
+  .work-cockpit-status.warn{color:var(--warning);background:rgba(230,138,0,.08);}
+  .work-cockpit-status.err{color:var(--error);background:rgba(198,40,40,.08);}
+  .work-cockpit-status.muted{color:var(--muted);background:var(--surface);}
+  .work-cockpit-grid{display:grid;grid-template-columns:1fr;gap:10px;}
+  .work-cockpit-card{border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0;}
+  .work-cockpit-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;color:var(--text);}
+  .work-cockpit-source{font-size:10px;font-weight:600;color:var(--muted);text-align:right;line-height:1.25;max-width:50%;}
+  .work-cockpit-value{font-size:18px;font-weight:750;color:var(--text);line-height:1.15;}
+  .work-cockpit-detail{font-size:11px;color:var(--muted);line-height:1.4;}
+  .work-cockpit-action{align-self:flex-start;border:1px solid var(--border);border-radius:999px;background:var(--surface-2);color:var(--text);padding:5px 9px;font-size:11px;cursor:pointer;}
+  .work-cockpit-action:hover{border-color:var(--accent);color:var(--accent-text);}
   .system-health-label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;line-height:1;color:var(--muted);}
   .system-health-value{font-variant-numeric:tabular-nums;color:var(--text);font-weight:650;}
   .system-health-bar{height:5px;overflow:hidden;border-radius:999px;background:color-mix(in srgb,var(--border) 70%,transparent);border:1px solid color-mix(in srgb,var(--border) 75%,transparent);}
@@ -2370,6 +2388,11 @@
     .app-titlebar-new-chat{display:inline-flex;}
     .app-titlebar-inner{flex:1 1 auto;}
     .system-health-panel.insights-card{gap:10px;padding:12px;}
+    .work-cockpit{padding:8px 10px;}
+    .work-cockpit-grid{grid-template-columns:1fr;gap:8px;}
+    .work-cockpit-card{padding:10px;}
+    .work-cockpit-card-head{flex-direction:column;align-items:flex-start;}
+    .work-cockpit-source{max-width:none;text-align:left;}
     .system-health-head{align-items:flex-start;}
     .system-health-metrics{grid-template-columns:1fr;gap:8px;}
     .system-health-label{font-size:10px;gap:4px;}
