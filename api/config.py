@@ -868,16 +868,42 @@ def _normalize_cli_toolsets(toolsets):
 
 
 def _resolve_cli_toolsets(cfg=None):
-    """Resolve CLI toolsets using the agent's _get_platform_tools() so that
-    MCP server toolsets are automatically included, matching CLI behaviour."""
+    """Resolve WebUI toolsets.
+
+    Historically WebUI mirrored the CLI toolset list. For mobile/Hermex usage
+    that is expensive: every session pays for schemas that are useful on desktop
+    but unnecessary in a cockpit control surface. Operators can now set
+    HERMES_WEBUI_TOOLSETS=comma,separated,names, or define
+    platform_toolsets.webui in config.yaml. If neither exists, preserve the
+    previous CLI-mirroring behavior.
+    """
     if cfg is None:
         cfg = get_config()
+
+    def _coerce_toolset_list(value):
+        if isinstance(value, str):
+            raw = value.strip()
+            if not raw:
+                return []
+            if raw.startswith("[") and raw.endswith("]"):
+                raw = raw[1:-1]
+            return [part.strip().strip('"\'') for part in raw.split(",") if part.strip().strip('"\'')]
+        return value
+
+    env_toolsets = os.getenv("HERMES_WEBUI_TOOLSETS", "").strip()
+    if env_toolsets:
+        return _normalize_cli_toolsets(_coerce_toolset_list(env_toolsets))
+
+    platform_toolsets = cfg.get("platform_toolsets", {}) if isinstance(cfg, dict) else {}
+    if isinstance(platform_toolsets, dict) and platform_toolsets.get("webui"):
+        return _normalize_cli_toolsets(_coerce_toolset_list(platform_toolsets.get("webui")))
+
     try:
         from hermes_cli.tools_config import _get_platform_tools
         return _normalize_cli_toolsets(_get_platform_tools(cfg, "cli"))
     except Exception:
         # Fallback: read raw list from config (MCP toolsets will be missing)
-        return _normalize_cli_toolsets(cfg.get("platform_toolsets", {}).get("cli", _DEFAULT_TOOLSETS))
+        return _normalize_cli_toolsets(_coerce_toolset_list(platform_toolsets.get("cli", _DEFAULT_TOOLSETS)))
 
 CLI_TOOLSETS = _resolve_cli_toolsets()
 
